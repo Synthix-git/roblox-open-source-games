@@ -1,0 +1,41 @@
+--!strict
+return function(t: any)
+	local Core = require(game:GetService("ReplicatedStorage").SYNMODECore)
+	local V, RateLimiter = Core.Validate, Core.RateLimiter
+	t.test("numeric schemas reject NaN infinity fractions and range", function()
+		for _, value in {0/0, math.huge, -math.huge, 1.5, -1, 11} do
+			t.equal(V.integer(0, 10)(value), false)
+		end
+		t.equal(V.integer(0, 10)(0), true)
+	end)
+	t.test("objects are exact and arrays must be dense", function()
+		local schema = V.object({id = V.string(8), values = V.array(V.integer(0, 4), 2)})
+		t.equal(V.check(schema, {id="one",values={1,2}}), true)
+		t.equal(V.check(schema, {id="one",values={1},reward=100}), false)
+		t.equal(V.check(schema, {id="one",values={[2]=1}}), false)
+		t.equal(V.check(schema, {id="one",values={1,2,3}}), false)
+	end)
+	t.test("preflight bounds cycles depth nodes and strings", function()
+		local cycle: any = {}; cycle.self = cycle
+		t.equal(V.serializable(cycle), false)
+		t.equal(V.serializable({a={b={}}}, {maxDepth=1}), false)
+		t.equal(V.serializable({1,2,3}, {maxNodes=2}), false)
+		t.equal(V.serializable("abcdef", {maxStringBytes=3}), false)
+		t.equal(V.serializable(function() end), false)
+		t.equal(V.serializable({a=1,[1]=2}), false)
+	end)
+	t.test("bucket refills with injected time and removes player state", function()
+		local now = 0
+		local limiter = RateLimiter.new({capacity=2,refillPerSecond=1,clock=function() return now end})
+		t.equal(limiter:Allow("a"), true); t.equal(limiter:Allow("a"), true)
+		t.equal(limiter:Allow("a"), false)
+		now=1; t.equal(limiter:Allow("a"), true)
+		now=0; t.equal(limiter:Allow("a"), false)
+		limiter:Remove("a"); t.equal(limiter:Allow("a"), true)
+		limiter:Destroy(); t.equal(limiter:Allow("b"), false)
+	end)
+	t.test("custom schema errors and yields are contained", function()
+		t.equal(V.check(function() error("private") end, {}),false)
+		t.equal(V.check(function() coroutine.yield(); return true end, {}),false)
+	end)
+end

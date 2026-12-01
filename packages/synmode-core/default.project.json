@@ -1,0 +1,11 @@
+{
+  "name": "SYNMODECore",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "SYNMODECore": { "$path": "src/shared" },
+      "SYNMODECoreClient": { "$path": "src/client" }
+    },
+    "ServerScriptService": { "SYNMODECore": { "$path": "src/server" } }
+  }
+}

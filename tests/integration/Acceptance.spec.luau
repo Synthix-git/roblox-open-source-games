@@ -1,0 +1,52 @@
+--!strict
+return function(t: any)
+	local Core=require(game:GetService("ServerScriptService").SYNMODECore)
+	t.test("public APIs initialize transact interact persist and clean up",function()
+		local shared=Core.Shared
+		local store=Core.Data.MockStore.new()
+		local data=Core.Data.new({store=store,sessionId="acceptance",schemaVersion=1,
+			defaults={inventory={},balances={},economyReceipts={},progression={}}})
+		local inventory=Core.Inventory.new({definitions={token={maxStack=20,weight=1}},maxSlots=4,maxWeight=20})
+		local economy=Core.Economy.new({currencies={credits={maxBalance=1000}},inventory=inventory})
+		local progression=Core.Progression.new({tracks={rank={currency="credits",maxLevel=2,costs={25,50}}}},economy)
+		local host=shared.Resources.new()
+		local profile: any
+		local actor={}
+		local part=Instance.new("Part")
+		part.Name="CoreAcceptanceFixture";part.Anchored=true;part.Position=Vector3.new(500,5,500);part.Parent=workspace
+		local interaction=Core.Interaction.new({resolveActor=function(candidate)
+			return if candidate==actor then {active=true,alive=true,position=part.Position} else nil
+		end})
+		local ok,reason=xpcall(function()
+			host:Register({name="storage",version="0.1.0",Init=function(ctx)
+				profile=assert(data:Load("User_1"))
+				ctx:Export("GetProfile",function() return profile end)
+			end,Stop=function() t.truthy(data:Close()) end})
+			host:Register({name="actions",version="0.1.0",dependencies={"storage"},Start=function(ctx)
+				t.equal(ctx:Call("storage","GetProfile"),profile)
+				interaction:Register("collect",part,{maxDistance=8,cooldown=1,callback=function()
+					return inventory:Add(profile,"token",1)
+				end})
+				ctx.Cleanup:Add(interaction)
+			end})
+			t.truthy(host:Start())
+			t.truthy(economy:Credit(profile,"credits",100))
+			t.truthy(inventory:Add(profile,"token",2));t.truthy(inventory:Remove(profile,"token",1))
+			local purchase={id="purchase-1",currencies={credits=-10},items={token=1}}
+			t.truthy(economy:Transaction(profile,purchase));t.truthy(economy:Transaction(profile,purchase))
+			t.equal(profile:Snapshot().balances.credits,90);t.equal(inventory:Count(profile,"token"),2)
+			t.truthy(progression:Upgrade(profile,"rank","upgrade-1"))
+			t.truthy(interaction:Try(actor,"collect"));t.equal(interaction:Try(actor,"collect"),false)
+			t.equal(inventory:Count(profile,"token"),3)
+			t.truthy(profile:Save());t.truthy(profile:Release())
+			profile=assert(data:Load("User_1"))
+			t.equal(profile:Snapshot().balances.credits,65)
+			t.equal(profile:Snapshot().progression.rank,1)
+			t.equal(inventory:Count(profile,"token"),3)
+			t.truthy(host:Stop());t.equal(profile:IsActive(),false)
+			t.equal(interaction:Try(actor,"collect"),false)
+		end,debug.traceback)
+		host:Destroy();interaction:Destroy();data:Close();part:Destroy()
+		assert(ok,reason)
+	end)
+end

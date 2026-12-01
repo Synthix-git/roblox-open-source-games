@@ -1,0 +1,22 @@
+{
+  "name": "SYNMODEFrameworkDemo",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "SYNMODECore": { "$path": "../../packages/synmode-core/src/shared" },
+      "SYNMODECoreClient": { "$path": "../../packages/synmode-core/src/client" }
+    },
+    "ServerScriptService": {
+      "SYNMODECore": { "$path": "../../packages/synmode-core/src/server" },
+      "SYNMODETests": { "$path": "../../tests" },
+      "SYNMODEDemo": { "$path": "server" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": { "SYNMODEDemo": { "$path": "client" } }
+    },
+    "Workspace": {
+      "DemoFloor": { "$className": "Part", "$properties": { "Anchored": true, "Size": [256, 1, 256], "Position": [0, -0.5, 0] } },
+      "SpawnLocation": { "$className": "SpawnLocation", "$properties": { "Anchored": true, "Size": [8, 1, 8], "Position": [0, 0.5, 0] } }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+[package]
+name = "synmode-core"
+version = "0.1.0"
+api_major = 0
+description = "Realm-separated Roblox resources, lifecycle, networking, data, gameplay mechanisms, and UI infrastructure"
+
+[dependencies]
+# No third-party runtime dependencies.
