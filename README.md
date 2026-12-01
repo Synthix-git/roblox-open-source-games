@@ -2,6 +2,16 @@
 
 Free, open-source Roblox games and educational resources by SYNMODE STUDIOS.
 
+## Why this project exists
+
+Over the years, I've built many games, systems and prototypes. Not all of them succeeded, but every project taught me something.
+
+Rather than letting that work go to waste, I want to share it with other developers.
+
+This repository is the beginning of an initiative by SYNMODE STUDIOS to make reusable systems, game projects and educational resources freely available.
+
+Whether you're learning to code, building your first game or looking for a foundation for your next project, I hope something here helps you create what you love.
+
 ## Contents
 
 | Path | What it is |
